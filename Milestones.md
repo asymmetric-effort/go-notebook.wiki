@@ -13,7 +13,7 @@ The first version is delivered in ten milestones, M0 to M9, each building only o
 | M4 Charts | `ctx.Chart`, the chart renderer and the chart script | M3 |
 | M5 Encryption and signing | Passphrase and recipient modes, `keygen`, `verify` | M3 |
 | M6 PDF backend | `--format pdf` | M2, M3, M4 |
-| M7 Notebook server | `gobook serve` and the SpecifyJS editor | M1, M4 |
+| M7 Notebook server | `gobook serve` and the SpecifyJS editor | M1, M4, M5 |
 | M8 Language server proxy | `gobook lsp` | M1, M7 |
 | M9 VSCode extension | Highlighting and language server connection in VSCode | M8 |
 
@@ -65,7 +65,7 @@ M1 makes a notebook runnable from the command line in notebook mode.
 **Scope**
 
 - **Parser:** extraction of `go:defs`, `go:notebook` and `output` blocks with positions, including fences nested in lists and blockquotes; the info-string grammar
-- **Checker:** rules 1 to 12, 14 and 15 (cells, `go:defs`, files, secrets, serializability, `//go:embed`, `//go:generate`)
+- **Checker:** rules 1 to 10, 14 and 15 (cells, `go:defs`, files, serializability, `//go:embed`, `//go:generate`)
 - **Generator:** cell structs and `run<Cell>` functions with the deferred result and panic recovery; `//line` directives and the source map; import pruning; extraction for ad hoc runs; `//go:embed` file copying; generated marshal methods
 - **Formatter** and `gobook fmt`
 - **Runtime core:** `Context` with `Open`, `Create` and `Display` for `text/markdown`; `CellError` and `PanicError`
@@ -75,7 +75,7 @@ M1 makes a notebook runnable from the command line in notebook mode.
 **Milestone exit criteria**
 
 - [ ] The sales example notebook runs end to end with `gobook run`, and its output blocks are written back.
-- [ ] Each of checker rules 1 to 12, 14 and 15 has a passing and a failing fixture, with golden error text.
+- [ ] Each of checker rules 1 to 10, 14 and 15 has a passing and a failing fixture, with golden error text.
 - [ ] The parser and info-string grammar are fuzzed.
 - [ ] Every Markdown position maps to Go and back to itself.
 - [ ] No error path prints a stack trace.
@@ -163,7 +163,7 @@ M5 protects embedded data and secrets in both key modes, and lets recipients ver
 
 **Scope**
 
-- `secrets(...)` and `ctx.Secret`; `data=embedded` cells and `reads(name:embed)` files, encrypted
+- `secrets(...)` and `ctx.Secret`, with checker rules 11 and 12 (secrets read only through `ctx.Secret` when declared; no exported value flowing from `ctx.Secret`); `data=embedded` cells and `reads(name:embed)` files, encrypted
 - The payload format: Argon2id, HKDF, AES-256-GCM, authenticated payload names, and the versioned header with algorithm identifiers
 - **Passphrase mode:** `--passphrase` (prompt without echo through `golang.org/x/term`) and `--passphrase-file`, mutually exclusive; the 12-character minimum (checker rule 13) and confirmation prompt at build; required only when payloads exist
 - **Recipient mode:** `gobook keygen` identities (X-Wing encryption and ML-DSA-65 signing, owner-only private key files with optional passphrase protection, fingerprints); `--recipient` at build; `--key-file` in the report binary
@@ -175,6 +175,7 @@ M5 protects embedded data and secrets in both key modes, and lets recipients ver
 - [ ] Round trips pass in both key modes, including several recipients.
 - [ ] Wrong passphrases and keys, flipped bits, swapped payloads, altered headers and tampered signatures all fail with a human-readable error and exit status 1.
 - [ ] Payload decryption is fuzzed.
+- [ ] Checker rules 11 and 12 each have a passing and a failing fixture, with golden error text.
 - [ ] The full sender-and-recipient workflow in Key modes passes end to end.
 - [ ] Argon2id cost is benchmarked on the CI platforms.
 
@@ -212,7 +213,7 @@ M7 adds `gobook serve`: the browser editor for working in a notebook interactive
 - The SpecifyJS editor, in TypeScript: cell bodies with their `name`, `exported`, `reads`, `writes`, `secrets`, `data` and `timeout` attributes as fields; prose editing; run one cell or all; stale-cell marking; interactive charts
 - Errors shown in the editor as human-readable messages at the cell and Markdown line
 - Raw SVG never served to the editor, and the Content-Security-Policy applied to editor pages
-- The editor's masked secret prompt, replacing the terminal prompt as the third secret source, with values held in memory only
+- The editor's masked secret prompt, replacing the M5 terminal prompt as the third secret source, with values held in memory only
 
 **Milestone exit criteria**
 
