@@ -905,7 +905,7 @@ Testing is organized around the properties this specification promises, with par
 - **Browser testing.** Visual regression, the no-external-references test and interactive chart tests use a headless browser driven by Playwright through [playwright-go](https://github.com/playwright-community/playwright-go) (MIT), so browser tests run under `go test`. Its version is pinned, because each version requires a matching Playwright driver, and the driver and browsers are installed into the test Docker images ahead of time, so test runs download nothing. Test-only tools may be BSD-licensed.
 - **No shell scripts.** Build, test and CI tasks are written as Go programs (run with `go run`), not shell scripts.
 - **Controlled environments.** Tests run in Docker containers, using Docker-in-Docker where a test needs to build or run containers, with a Go program (`go run ./tools/testenv`), built on Docker's Go SDK and tested with `go test`, to create and tear down the test environments. Most tests run quickly in Linux containers; macOS and Windows builds are tested on native CI machines.
-- **CI matrix.** Linux, macOS and Windows on amd64 and arm64, always with cgo enabled, because the project requires cgo.
+- **CI matrix.** Linux amd64 and arm64, macOS arm64, and Windows amd64, always with cgo enabled, because the project requires cgo. macOS amd64 and Windows arm64 are excluded due to runner scarcity.
 
 ## Licensing
 

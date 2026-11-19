@@ -45,7 +45,7 @@ M0 sets up the repository so every later milestone is built under the engineerin
 - `tools/testenv`: the Go program that creates and tears down Docker test environments, including Docker-in-Docker
 - Test harness packages: the CLI test driver (stdin, stdout, stderr, files), golden-file helpers, and coverage reporting with the 98% floor enforced
 - Docker test images with Node.js, `tsc`, playwright-go's driver and browsers, and `xmllint` preinstalled
-- CI on Linux (in Docker), macOS and Windows, amd64 and arm64, with cgo enabled
+- CI on Linux amd64 and arm64, macOS arm64, and Windows amd64, with cgo enabled (macOS amd64 and Windows arm64 excluded due to runner scarcity)
 
 **Milestone exit criteria**
 
